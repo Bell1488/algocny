@@ -1,5 +1,6 @@
 .env
 node_modules/
+.npm/
 npm-debug.log*
 __pycache__/
 *.py[cod]
