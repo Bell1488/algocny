@@ -264,8 +264,9 @@ export const server = createServer(async (request, response) => {
 const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMainModule) {
   const port = Number(process.env.PORT || 3000);
-  server.listen(port, '0.0.0.0', () => {
-    console.log(`Algokitai server is listening on port ${port}.`);
+  const host = process.env.HOST?.trim() || '127.0.0.1';
+  server.listen(port, host, () => {
+    console.log(`Algokitai server is listening on ${host}:${port}.`);
     if (!telegramConfiguration()) {
       console.warn('Telegram delivery is disabled until bot, chat and socks5h proxy variables are configured.');
     }
