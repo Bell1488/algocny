@@ -7,7 +7,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "python build.py",
+    "build": "node scripts/build.mjs",
     "start": "node server/index.js",
     "check": "node --check server/index.js && node --test server/index.test.js"
   },

@@ -1,0 +1,23 @@
+[Unit]
+Description=Algocny website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=algocny
+Group=algocny
+WorkingDirectory=/opt/algocny
+Environment=NODE_ENV=production
+EnvironmentFile=/opt/algocny/.env
+ExecStart=/usr/bin/node /opt/algocny/server/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
