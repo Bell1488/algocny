@@ -110,6 +110,11 @@ if (form) {
       amountInput.focus();
       return;
     }
+    if (payment && Number(rawAmount) < 350) {
+      showFeedback('Минимальная сумма заявки — 350 CNY.', true);
+      amountInput.focus();
+      return;
+    }
     const comment = data.get('comment').trim();
     const destinations = [
       ['cityFrom', 'Город отправления'], ['cityTo', 'Город назначения'],
@@ -138,7 +143,13 @@ if (form) {
       const response = await fetch('/api/leads', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({message, contact: data.get('contact'), consent: form.elements.consent.checked})
+        body: JSON.stringify({
+          message,
+          contact: data.get('contact'),
+          consent: form.elements.consent.checked,
+          service: service.value,
+          amount: payment ? Number(rawAmount) : null
+        })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не удалось отправить заявку.');

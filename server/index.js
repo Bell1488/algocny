@@ -11,6 +11,7 @@ import {SocksProxyAgent} from 'socks-proxy-agent';
 
 const MAX_BODY_BYTES = 12_000;
 const TELEGRAM_TIMEOUT_MS = 15_000;
+const MINIMUM_PAYMENT_CNY = 350;
 const publicDirectory = resolve(process.cwd(), process.env.PUBLIC_DIR || 'public');
 
 const contentTypes = new Map([
@@ -106,6 +107,28 @@ function readJsonBody(request) {
   });
 }
 
+export function validateLeadData(data) {
+  if (data?.consent !== true) {
+    return 'Подтвердите согласие на обработку персональных данных.';
+  }
+  if (
+    typeof data.contact !== 'string' || data.contact.trim().length < 5 || data.contact.length > 100 ||
+    typeof data.message !== 'string' || !data.message.trim() || data.message.length > 3000
+  ) {
+    return 'Укажите контакт и параметры заявки.';
+  }
+  if (!['transfers', 'wallets', 'cargo'].includes(data.service)) {
+    return 'Выберите услугу.';
+  }
+  if (data.service !== 'cargo' && (typeof data.amount !== 'number' || !Number.isFinite(data.amount))) {
+    return 'Укажите сумму заявки в CNY.';
+  }
+  if (data.service !== 'cargo' && data.amount < MINIMUM_PAYMENT_CNY) {
+    return 'Минимальная сумма заявки — 350 CNY.';
+  }
+  return null;
+}
+
 function sendTelegramMessage(configuration, text) {
   return new Promise((resolveSend, rejectSend) => {
     const body = JSON.stringify({chat_id: configuration.chatId, text});
@@ -180,15 +203,9 @@ async function handleLeads(request, response) {
     return;
   }
 
-  if (data?.consent !== true) {
-    json(response, {error: 'Подтвердите согласие на обработку персональных данных.'}, 400);
-    return;
-  }
-  if (
-    typeof data.contact !== 'string' || data.contact.trim().length < 5 || data.contact.length > 100 ||
-    typeof data.message !== 'string' || !data.message.trim() || data.message.length > 3000
-  ) {
-    json(response, {error: 'Укажите контакт и параметры заявки.'}, 400);
+  const validationError = validateLeadData(data);
+  if (validationError) {
+    json(response, {error: validationError}, 400);
     return;
   }
 
