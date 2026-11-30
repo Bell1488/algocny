@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {server, validateProxyUrl} from './index.js';
+process.env.TELEGRAM_BOT_TOKEN = '';
+process.env.TELEGRAM_CHAT_ID = '';
+process.env.TELEGRAM_PROXY_URL = '';
+
+const {server, validateProxyUrl} = await import('./index.js');
 
 test('accepts only socks5h proxy URLs with a port', () => {
   assert.equal(
