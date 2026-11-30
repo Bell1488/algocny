@@ -1,0 +1,18 @@
+{
+  "name": "algokitai-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "python build.py",
+    "start": "node server/index.js",
+    "check": "node --check server/index.js && node --test server/index.test.js"
+  },
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "socks-proxy-agent": "10.1.0"
+  }
+}
