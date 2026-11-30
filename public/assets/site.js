@@ -4,6 +4,11 @@ const contacts = window.palladaContacts;
 const menu = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.main-nav');
 
+function reachGoal(name, parameters = {}) {
+  if (typeof window.ym !== 'function') return;
+  window.ym(114783833, 'reachGoal', name, parameters);
+}
+
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
   menu.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
@@ -27,7 +32,15 @@ navigation.addEventListener('click', event => {
 });
 window.matchMedia('(max-width: 880px)').addEventListener('change', () => setMenu(false));
 
-for (const link of document.querySelectorAll('[data-telegram]')) link.href = contacts.telegram;
+for (const link of document.querySelectorAll('[data-telegram]')) {
+  link.href = contacts.telegram;
+  link.addEventListener('click', () => {
+    reachGoal('telegram_click', {
+      page: window.location.pathname,
+      placement: link.textContent.trim()
+    });
+  });
+}
 if (contacts.max) {
   for (const link of document.querySelectorAll('[data-max]')) {
     link.href = contacts.max;
@@ -43,6 +56,7 @@ if (form) {
   const fallback = document.querySelector('[data-request-fallback]');
   const submitLabel = submit.innerHTML;
   const currencyFormat = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
+  let formStartTracked = false;
 
   function clearFeedback() {
     status.hidden = true;
@@ -65,7 +79,15 @@ if (form) {
   }
 
   service.addEventListener('change', selectFields);
-  form.addEventListener('input', clearFeedback);
+  form.addEventListener('input', () => {
+    clearFeedback();
+    if (formStartTracked) return;
+    formStartTracked = true;
+    reachGoal('form_start', {
+      page: window.location.pathname,
+      service: service.value
+    });
+  });
   selectFields();
   form.hidden = false;
   fetch('/api/leads', {cache: 'no-store'})
@@ -120,6 +142,10 @@ if (form) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Не удалось отправить заявку.');
+      reachGoal('lead_success', {
+        page: window.location.pathname,
+        service: service.value
+      });
       form.reset();
       selectFields();
       showFeedback('Заявка отправлена. Менеджер свяжется с вами по указанному контакту.');

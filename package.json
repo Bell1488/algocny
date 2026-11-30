@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "start": "node server/index.js",
-    "check": "node --check server/index.js && node --test server/index.test.js"
+    "check": "node --check server/index.js && node --check public/assets/site.js && node --test server/index.test.js"
   },
   "dependencies": {
     "dotenv": "18.0.10",
