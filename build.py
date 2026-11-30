@@ -92,6 +92,23 @@ KPP = "470701001"
 OGRN = "1264700013588"
 LEGAL_ADDRESS = "Ленинградская область, Ломоносовский район, д. Пески, пер. Складской, зд. 8, помещ. 18Н"
 
+YANDEX_METRIKA = '''<!-- Yandex.Metrika counter -->
+<script>
+  (function(m,e,t,r,i,k,a){
+    m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+    m[i].l=1*new Date();
+    for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a);
+  })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=114783833','ym');
+
+  ym(114783833,'init',{ssr:true,webvisor:true,clickmap:true,ecommerce:'dataLayer',referrer:document.referrer,url:location.href,accurateTrackBounce:true,trackLinks:true});
+</script>
+<!-- /Yandex.Metrika counter -->'''
+
+YANDEX_METRIKA_NOSCRIPT = '''<!-- Yandex.Metrika counter -->
+<noscript><div><img src="https://mc.yandex.ru/watch/114783833" style="position:absolute;left:-9999px" alt=""></div></noscript>
+<!-- /Yandex.Metrika counter -->'''
+
 
 def icon(name, cls=""):
     return f'<svg class="{cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
@@ -167,13 +184,14 @@ def page(active, title, description, body):
 <meta property="og:description" content="{escape(description, quote=True)}">
 <meta property="og:type" content="website">
 <title>{escape(title)}</title>
-<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="icon" href="assets/favicon.ico" sizes="any">
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/config.js" defer></script>
 <script src="assets/site.js" defer></script>
 <script src="assets/sections.js" defer></script>
+{YANDEX_METRIKA}
 </head>
-<body>{header(active)}
+<body>{YANDEX_METRIKA_NOSCRIPT}{header(active)}
 <main id="main">{body}</main>
 {footer()}
 </body>
@@ -555,6 +573,7 @@ PRIVACY = legal_page("Политика обработки персональны
     ("Какие данные обрабатываем", "Пользователь может указать телефон или имя пользователя в Telegram, выбранную услугу, параметры платежа или груза и комментарий. Для обращения не нужны пароли, коды подтверждения и реквизиты банковских карт."),
     ("Для чего и на каком основании", "Используем данные для ответа на обращение, подготовки расчёта и связи с пользователем. При отправке заявки через форму пользователь подтверждает отдельное согласие. Данные из этой формы не используются для рекламной рассылки."),
     ("Как поступает заявка", "При подключённой форме контакт и параметры заявки передаются через сервер сайта в рабочий чат менеджера в Telegram. При самостоятельном переходе в Telegram пользователь решает, какие сведения сообщить в переписке."),
+    ("Веб-аналитика", "На сайте используется сервис «Яндекс Метрика». Счётчик получает технические сведения о посещении сайта, действиях на страницах, источнике перехода и характеристиках устройства и браузера. Эти данные используются для анализа работы и улучшения сайта."),
     ("Срок обработки и доступ", "Данные обрабатываются до завершения работы с обращением или отзыва согласия, если у компании нет другого законного основания продолжать обработку. Доступ к обращениям получают сотрудники, которым эти данные нужны для ответа и расчёта."),
     ("Права пользователя", f"Можно запросить сведения об обработке, уточнить данные, потребовать их удаления в предусмотренных законом случаях или отозвать согласие. Направьте обращение в {COMPANY} по юридическому адресу: {LEGAL_ADDRESS}."),
 ])
