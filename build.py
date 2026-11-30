@@ -1,4 +1,5 @@
 from html import escape
+from hashlib import sha256
 from pathlib import Path
 
 from content import (
@@ -114,6 +115,11 @@ def icon(name, cls=""):
     return f'<svg class="{cls}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[name]}</svg>'
 
 
+def asset_url(name):
+    digest = sha256((DIST / "assets" / name).read_bytes()).hexdigest()[:10]
+    return f"assets/{name}?v={digest}"
+
+
 def brand():
     return (
         '<a class="brand" href="./" aria-label="АлгоКитай, на главную">'
@@ -184,11 +190,11 @@ def page(active, title, description, body):
 <meta property="og:description" content="{escape(description, quote=True)}">
 <meta property="og:type" content="website">
 <title>{escape(title)}</title>
-<link rel="icon" href="assets/favicon.ico" sizes="any">
-<link rel="stylesheet" href="assets/site.css">
-<script src="assets/config.js" defer></script>
-<script src="assets/site.js" defer></script>
-<script src="assets/sections.js" defer></script>
+<link rel="icon" href="{asset_url('favicon.ico')}" sizes="any">
+<link rel="stylesheet" href="{asset_url('site.css')}">
+<script src="{asset_url('config.js')}" defer></script>
+<script src="{asset_url('site.js')}" defer></script>
+<script src="{asset_url('sections.js')}" defer></script>
 {YANDEX_METRIKA}
 </head>
 <body>{YANDEX_METRIKA_NOSCRIPT}{header(active)}
